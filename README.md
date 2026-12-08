@@ -1,1 +1,25 @@
-stryder must get 
+# Stryder App
+
+Stryder App is a learning project for building and operating an application
+with DevSecOps controls applied from the start.
+
+## Project status
+
+The repository is being bootstrapped. Application code and automated controls
+will be introduced in later phases.
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and
+repository conventions.
+
+## DevSecOps roadmap
+
+1. Bootstrap the repository structure.
+2. Configure pre-commit checks.
+3. Add GitHub Actions enforcement.
+4. Configure signed commits.
+5. Configure GitHub rulesets.
+6. Add security scanning.
+7. Test enforcement end to end.
+8. Document developer onboarding.

@@ -1,0 +1,30 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and temporary files
+*.log
+tmp/
+.tmp/
+
+# Test and tooling caches
+.cache/
+.coverage
+coverage/
+
+# Build output
+build/
+dist/
