@@ -10,8 +10,9 @@
 6. Open a pull request into `main`.
 
 The installed pre-commit hook runs automatically before each commit. Do not use
-`--no-verify` to bypass failed checks. GitHub Actions enforcement and signed
-commits will be added in later phases.
+`--no-verify` to bypass failed checks. GitHub Actions runs the same checks on
+every pull request and push to `main`. Signed commits will be added in a later
+phase.
 
 ## Local prerequisites
 
@@ -46,4 +47,5 @@ prefixes such as `feat:`, `fix:`, `docs:`, and `chore:` are encouraged.
 - Explain what changed and why.
 - Keep pull requests small enough to review safely.
 - Include testing evidence.
+- Ensure the `Pre-commit checks` status check passes.
 - Do not commit credentials, tokens, private keys, or generated secrets.

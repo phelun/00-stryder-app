@@ -20,6 +20,8 @@ make setup
 make check
 ```
 
+GitHub Actions runs the same checks on every pull request and push to `main`.
+
 ## DevSecOps roadmap
 
 1. Bootstrap the repository structure.
