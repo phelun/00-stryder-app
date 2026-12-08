@@ -2,13 +2,30 @@
 
 ## Development workflow
 
-1. Create a branch from `main`.
-2. Make a focused change.
-3. Run the repository checks locally.
-4. Commit the change with a clear message.
-5. Open a pull request into `main`.
+1. Run `make setup` once after cloning the repository.
+2. Create a branch from `main`.
+3. Make a focused change.
+4. Run `make check` locally.
+5. Commit the change with a clear message.
+6. Open a pull request into `main`.
 
-Automated checks and signed-commit enforcement will be added in later phases.
+The installed pre-commit hook runs automatically before each commit. Do not use
+`--no-verify` to bypass failed checks. GitHub Actions enforcement and signed
+commits will be added in later phases.
+
+## Local prerequisites
+
+- Git
+- Python 3.9 or newer
+- `pre-commit` 4.0 or newer
+
+Install `pre-commit` on macOS with `brew install pre-commit`, then bootstrap the
+repository:
+
+```shell
+make setup
+make check
+```
 
 ## Branch naming
 

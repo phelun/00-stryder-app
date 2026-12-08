@@ -13,6 +13,13 @@ will be introduced in later phases.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and
 repository conventions.
 
+Install the local checks after cloning, then verify the repository:
+
+```shell
+make setup
+make check
+```
+
 ## DevSecOps roadmap
 
 1. Bootstrap the repository structure.
