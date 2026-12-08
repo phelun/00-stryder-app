@@ -21,6 +21,7 @@ make check
 ```
 
 GitHub Actions runs the same checks on every pull request and push to `main`.
+Commits and annotated tags are signed locally using SSH keys.
 
 ## DevSecOps roadmap
 
