@@ -67,6 +67,17 @@ variable "budget_start_date" {
   default     = "2026-12-01T00:00:00Z"
 }
 
+variable "bootstrap_operator_object_id" {
+  description = "Stable Microsoft Entra object ID of the human bootstrap operator who needs state access."
+  type        = string
+  default     = "1bc72fda-0cba-44e6-b9d2-bf62c530de30"
+
+  validation {
+    condition     = can(regex("^[0-9a-fA-F-]{36}$", var.bootstrap_operator_object_id))
+    error_message = "bootstrap_operator_object_id must be a Microsoft Entra object UUID."
+  }
+}
+
 variable "owner" {
   description = "Non-sensitive owner label applied to Azure resources."
   type        = string

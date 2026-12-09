@@ -14,6 +14,8 @@ roots can use GitHub OIDC and remote state.
 - The plan identity has subscription Reader and state Blob Reader only.
 - The apply identity has subscription Reader, Contributor on only the lab
   resource group, and state Blob Contributor.
+- The human bootstrap operator's Entra object ID is explicit, so CI cannot
+  replace that role assignment with whichever identity happens to run Terraform.
 - Storage Blob Data Contributor on the state account for the human bootstrap
   operator, preserving break-glass state access without storage keys.
 - A monthly subscription budget with actual and forecast alerts to subscription
