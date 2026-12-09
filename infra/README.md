@@ -25,19 +25,17 @@ terraform -chdir=infra/bootstrap apply bootstrap.tfplan
 
 ## GitHub Actions
 
-Pull requests validate formatting and the bootstrap configuration without
-receiving AWS credentials. After bootstrap has created the role, run the
-`Terraform` workflow manually from `main` to verify OIDC federation.
+Pull requests validate formatting and Terraform configuration without receiving
+AWS credentials. Commits reaching `main` also create a read-only Terraform plan
+using short-lived OIDC credentials, then automatically apply the reviewed
+configuration.
 
 GitHub exchanges its short-lived OIDC token for the
 `stryder-github-actions-terraform` role. No long-lived AWS access keys are
 stored in GitHub.
 
-After applying bootstrap locally and merging the configuration into `main`, run
-the `Terraform` workflow manually:
-
-1. Select `plan` to review the proposed application bucket.
-2. Select `apply` to create it from the reviewed configuration.
+After applying bootstrap locally, merge the configuration into `main`. GitHub
+Actions will plan and apply the application bucket automatically.
 
 The bucket is encrypted, versioned, blocks public access, and is protected from
 accidental Terraform destruction.
