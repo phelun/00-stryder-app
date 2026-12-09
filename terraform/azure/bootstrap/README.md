@@ -9,6 +9,8 @@ roots can use GitHub OIDC and remote state.
 - A private Azure Blob container with versioning and 30-day soft deletion.
 - Separate user-assigned managed identities for pull-request plans and protected
   environment applies.
+- Federated credentials use GitHub's immutable owner/repository ID subject
+  format rather than rename-sensitive repository names.
 - The plan identity has subscription Reader and state Blob Reader only.
 - The apply identity has subscription Reader, Contributor on only the lab
   resource group, and state Blob Contributor.

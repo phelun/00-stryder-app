@@ -1,7 +1,8 @@
 name: Infracost
 
 on:
-  pull_request:
+  # Temporarily disabled while the Azure lab is bootstrapped.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,6 +14,7 @@ concurrency:
 jobs:
   cost-analysis:
     name: Infracost cost analysis
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:

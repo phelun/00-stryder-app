@@ -95,7 +95,7 @@ resource "azurerm_federated_identity_credential" "pull_request" {
   user_assigned_identity_id = azurerm_user_assigned_identity.plan.id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:${var.github_repository}:pull_request"
+  subject                   = "${var.github_oidc_subject_prefix}:pull_request"
 }
 
 resource "azurerm_federated_identity_credential" "environment" {
@@ -103,7 +103,7 @@ resource "azurerm_federated_identity_credential" "environment" {
   user_assigned_identity_id = azurerm_user_assigned_identity.apply.id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:${var.github_repository}:environment:${var.github_environment}"
+  subject                   = "${var.github_oidc_subject_prefix}:environment:${var.github_environment}"
 }
 
 resource "azurerm_role_assignment" "plan_subscription_reader" {

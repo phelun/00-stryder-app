@@ -38,6 +38,12 @@ variable "github_repository" {
   default     = "phelun/00-stryder-app"
 }
 
+variable "github_oidc_subject_prefix" {
+  description = "GitHub immutable OIDC subject prefix containing owner and repository IDs."
+  type        = string
+  default     = "repo:phelun@22005062/00-stryder-app@1489051556"
+}
+
 variable "github_environment" {
   description = "Protected GitHub environment used by the apply workflow."
   type        = string
