@@ -1,0 +1,93 @@
+name: Terraform drift detection
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-drift-app-bucket
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    name: Detect app bucket drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.11.3
+          terraform_wrapper: false
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::658951324167:role/stryder-github-actions-terraform-plan
+          role-session-name: GitHubActionsDrift-${{ github.run_id }}
+          aws-region: eu-west-1
+          allowed-account-ids: "658951324167"
+
+      - name: Verify caller identity
+        run: aws sts get-caller-identity
+
+      - name: Initialize backend
+        run: terraform -chdir=infra/app-bucket init -input=false
+
+      - name: Check for drift
+        id: plan
+        shell: bash
+        run: |
+          set +e
+          terraform -chdir=infra/app-bucket plan \
+            -detailed-exitcode \
+            -input=false \
+            -lock=false \
+            -no-color \
+            -out=drift.tfplan
+          plan_exit_code=$?
+          set -e
+
+          echo "exit_code=${plan_exit_code}" >> "${GITHUB_OUTPUT}"
+
+          if [[ "${plan_exit_code}" -eq 1 ]]; then
+            echo "Terraform plan failed."
+            exit 1
+          fi
+
+          if [[ "${plan_exit_code}" -ne 0 && "${plan_exit_code}" -ne 2 ]]; then
+            echo "Unexpected Terraform exit code: ${plan_exit_code}"
+            exit 1
+          fi
+
+      - name: Record no drift
+        if: steps.plan.outputs.exit_code == '0'
+        run: echo "### No Terraform drift detected" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload drift plan
+        if: steps.plan.outputs.exit_code == '2'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-bucket-drift-plan-${{ github.run_id }}
+          path: infra/app-bucket/drift.tfplan
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Report detected drift
+        if: steps.plan.outputs.exit_code == '2'
+        run: |
+          echo "### Terraform drift detected" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Download the short-retention plan artifact for investigation." >> "${GITHUB_STEP_SUMMARY}"
+          echo "Terraform drift was detected. No infrastructure changes were applied."
+          exit 1

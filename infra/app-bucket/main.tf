@@ -1,18 +1,23 @@
+locals {
+  required_tags = {
+    ManagedBy  = "Terraform"
+    Project    = "stryder-app"
+    Repository = "phelun/00-stryder-app"
+  }
+}
+
 provider "aws" {
   region = var.aws_region
 
   default_tags {
-    tags = {
-      ManagedBy  = "Terraform"
-      Project    = "stryder-app"
-      Repository = "phelun/00-stryder-app"
-    }
+    tags = local.required_tags
   }
 }
 
 resource "aws_s3_bucket" "app" {
   bucket        = var.bucket_name
   force_destroy = false
+  tags          = local.required_tags
 
   lifecycle {
     prevent_destroy = false
