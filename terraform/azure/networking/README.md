@@ -1,4 +1,4 @@
-# Foundation root
+# Networking root
 
-Future phases will place resource groups, VNet, subnets, NSGs, ACR and AKS in
-this root. It depends on the bootstrap root and must be destroyed before it.
+Future phases will place the VNet, subnets, NSGs and related networking in this
+root. It depends on the bootstrap root and must be destroyed before it.
