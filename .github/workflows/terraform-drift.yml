@@ -1,8 +1,6 @@
 name: Terraform drift detection
 
 on:
-  schedule:
-    - cron: "0 7 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -16,6 +14,8 @@ concurrency:
 jobs:
   drift:
     name: Detect app bucket drift
+    # Temporarily disabled until the drift role's OIDC trust allows main.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
