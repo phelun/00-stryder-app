@@ -87,6 +87,18 @@ jobs:
           -no-color
           -out=tfplan
 
+      - name: Render plan JSON for policy evaluation
+        run: terraform -chdir=infra/app-bucket show -json tfplan > infra/app-bucket/terraform-plan.json
+
+      - name: Enforce OPA policies with Conftest
+        uses: docker://openpolicyagent/conftest@sha256:0e77cdf7c1fcde035f3c579e4aaa6664ee2a8be5777eaa9af9f520cdd02280c0 # v0.71.1, linux/amd64
+        with:
+          args: >-
+            test
+            infra/app-bucket/terraform-plan.json
+            --policy policy/terraform
+            --namespace main
+
       - name: Render plan for review
         run: terraform -chdir=infra/app-bucket show -no-color tfplan > infra/app-bucket/terraform-plan.txt
 
