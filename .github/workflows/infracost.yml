@@ -1,0 +1,63 @@
+name: Infracost
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infracost-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cost-analysis:
+    name: Infracost cost analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: ghcr.io/infracost/ci@sha256:b02f8e787833e0e97be1a9976e15cef38a7f118b290ee3aae2a8b8762a7ca45d # v2, linux/amd64
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      INFRACOST_CLI_AUTHENTICATION_TOKEN: ${{ secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Check Infracost configuration
+        id: configuration
+        shell: bash
+        run: |
+          if [[ -n "${INFRACOST_CLI_AUTHENTICATION_TOKEN}" ]]; then
+            echo "configured=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "configured=false" >> "${GITHUB_OUTPUT}"
+            echo "::warning::Add the INFRACOST_CLI_AUTHENTICATION_TOKEN repository secret to enable cost analysis."
+          fi
+
+      - name: Check out base revision
+        if: steps.configuration.outputs.configured == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - name: Check out proposed revision
+        if: steps.configuration.outputs.configured == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+
+      - name: Compare infrastructure costs
+        if: steps.configuration.outputs.configured == 'true'
+        run: infracost-ci diff --base-path base --head-path head
+
+      - name: Report disabled analysis
+        if: steps.configuration.outputs.configured != 'true'
+        run: |
+          echo "### Infracost is awaiting configuration" >> "${GITHUB_STEP_SUMMARY}"
+          echo "Add the repository secret \`INFRACOST_CLI_AUTHENTICATION_TOKEN\` to enable PR cost comments." >> "${GITHUB_STEP_SUMMARY}"
