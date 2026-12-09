@@ -5,11 +5,11 @@ on:
     branches:
       - main
     paths:
-      - "infra/**"
+      - "infra/app-bucket/**"
       - ".github/workflows/terraform.yml"
   pull_request:
     paths:
-      - "infra/**"
+      - "infra/app-bucket/**"
       - ".github/workflows/terraform.yml"
 
 permissions:
@@ -37,13 +37,7 @@ jobs:
           terraform_version: 1.11.3
 
       - name: Check formatting
-        run: terraform fmt -check -recursive infra
-
-      - name: Initialize without backend
-        run: terraform -chdir=infra/bootstrap init -backend=false -input=false
-
-      - name: Validate configuration
-        run: terraform -chdir=infra/bootstrap validate
+        run: terraform fmt -check -recursive infra/app-bucket
 
       - name: Initialize app bucket without backend
         run: terraform -chdir=infra/app-bucket init -backend=false -input=false
@@ -53,7 +47,7 @@ jobs:
 
   plan:
     name: Terraform plan
-    if: github.event_name == 'push'
+    if: github.event_name == 'pull_request'
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -75,12 +69,10 @@ jobs:
       - name: Configure AWS credentials with OIDC
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: arn:aws:iam::658951324167:role/stryder-github-actions-terraform
-          role-session-name: GitHubActions-${{ github.run_id }}
+          role-to-assume: arn:aws:iam::658951324167:role/stryder-github-actions-terraform-plan
+          role-session-name: GitHubActionsPlan-${{ github.run_id }}
           aws-region: eu-west-1
           allowed-account-ids: "658951324167"
-          inline-session-policy: >-
-            {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetBucketLocation","s3:ListBucket"],"Resource":"arn:aws:s3:::vpc-states"},{"Effect":"Allow","Action":"s3:GetObject","Resource":"arn:aws:s3:::vpc-states/00-stryder-app/*"},{"Effect":"Allow","Action":["s3:Get*","s3:List*"],"Resource":["arn:aws:s3:::stryder-app-*","arn:aws:s3:::stryder-app-*/*"]}]}
 
       - name: Verify caller identity
         run: aws sts get-caller-identity
@@ -94,9 +86,7 @@ jobs:
   apply:
     name: Terraform apply
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs:
-      - validate
-      - plan
+    needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -125,8 +115,5 @@ jobs:
       - name: Initialize backend
         run: terraform -chdir=infra/app-bucket init -input=false
 
-      - name: Create plan
-        run: terraform -chdir=infra/app-bucket plan -input=false -out=app-bucket.tfplan
-
-      - name: Apply plan
-        run: terraform -chdir=infra/app-bucket apply -input=false -auto-approve app-bucket.tfplan
+      - name: Apply configuration
+        run: terraform -chdir=infra/app-bucket apply -input=false -auto-approve

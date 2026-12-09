@@ -25,10 +25,12 @@ terraform -chdir=infra/bootstrap apply bootstrap.tfplan
 
 ## GitHub Actions
 
-Pull requests validate formatting and Terraform configuration without receiving
-AWS credentials. Commits reaching `main` also create a read-only Terraform plan
-using short-lived OIDC credentials, then automatically apply the reviewed
-configuration.
+Pull requests validate formatting and create a Terraform plan using a dedicated
+read-only OIDC role. After merge, commits reaching `main` automatically apply
+the reviewed configuration using the deployment role.
+
+The workflow operates only on `infra/app-bucket`. Bootstrap is managed and
+applied locally and does not trigger the application infrastructure pipeline.
 
 GitHub exchanges its short-lived OIDC token for the
 `stryder-github-actions-terraform` role. No long-lived AWS access keys are

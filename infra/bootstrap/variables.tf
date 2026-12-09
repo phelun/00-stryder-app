@@ -21,3 +21,9 @@ variable "github_role_name" {
   type        = string
   default     = "stryder-github-actions-terraform"
 }
+
+variable "github_plan_role_name" {
+  description = "Name of the read-only IAM role used for pull-request plans."
+  type        = string
+  default     = "stryder-github-actions-terraform-plan"
+}
