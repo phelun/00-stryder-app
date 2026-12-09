@@ -3,6 +3,10 @@
 Stryder App is a learning project for building and operating an application
 with DevSecOps controls applied from the start.
 
+The repository contains the existing AWS exercise under `infra/` and the phased
+Azure mini-lab under `terraform/azure/`. See [azure-minilab.md](azure-minilab.md)
+for the Azure roadmap.
+
 ## Project status
 
 The repository is being bootstrapped. Application code and automated controls

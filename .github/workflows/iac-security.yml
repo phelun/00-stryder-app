@@ -36,7 +36,7 @@ jobs:
 
       - name: Scan Terraform with Checkov
         run: >-
-          checkov -d infra
+          checkov -d .
           --framework terraform
           --quiet
           --compact
@@ -58,7 +58,7 @@ jobs:
         with:
           version: v0.77.0
           scan-type: config
-          scan-ref: infra
+          scan-ref: .
           format: table
           exit-code: "1"
           severity: HIGH,CRITICAL
