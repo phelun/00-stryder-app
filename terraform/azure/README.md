@@ -6,11 +6,11 @@ permissions, change frequency, and teardown order remain explicit.
 | Root | State key | Purpose |
 | --- | --- | --- |
 | `bootstrap` | `stryderazure/bootstrap.tfstate` | State storage, budget and GitHub OIDC prerequisites |
-| `foundation` | `stryderazure/foundation.tfstate` | Resource groups, networking, ACR and AKS |
+| `networking` | `stryderazure/networking.tfstate` | VNet, subnets, NSGs and related networking |
 | `edge` | `stryderazure/edge.tfstate` | Azure DNS, Private Link Service and Front Door |
 
-No deployable Terraform is included in Phase 0. Each root currently contains a
-README that defines its future ownership and dependencies.
+The bootstrap root is deployed first. See its README for the one-time local
+apply and state-migration procedure.
 
 ## Fixed lab inputs
 

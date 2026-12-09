@@ -24,10 +24,24 @@ Azure Pricing Calculator and Infracost before each phase is applied.
 2. Destroy the `edge` Terraform root.
 3. Uninstall application, Vault, Istio and cert-manager releases.
 4. Remove Kubernetes load-balancer services and their Azure load balancers.
-5. Destroy the `foundation` Terraform root, including AKS, ACR and networking.
+5. Destroy workload resources, then the `networking` Terraform root.
 6. Confirm no unattached disks, public IPs, snapshots or Log Analytics resources remain.
 7. Preserve remote state until all dependent roots have been removed and verified.
 8. Destroy the `bootstrap` root last, then remove its local migration state securely.
+
+The state account and container use Terraform `prevent_destroy`. Remove those
+two lifecycle protections only during an intentional final teardown, after all
+other roots have been destroyed and the state has been backed up.
+
+## State account network exception
+
+The state account currently exposes its TLS endpoint so GitHub-hosted runners
+can reach it. Anonymous container access, shared access keys and local users are
+disabled; blob access requires Microsoft Entra RBAC. The inline scanner
+exceptions also document deliberate lab tradeoffs: LRS instead of geo-redundant
+replication, platform encryption instead of a customer-managed key, and no
+dedicated Queue/Blob diagnostics. Move the workflow to a network-connected
+self-hosted runner before adding a private endpoint and denying public traffic.
 
 Before every destroy, save a reviewed plan and confirm that the active Azure
 subscription ID is `bb60c43f-ca96-49b6-8a00-908edcd17a4a`.

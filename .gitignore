@@ -42,3 +42,6 @@ override.tf.json
 *_override.tf.json
 .terraformrc
 terraform.rc
+
+# Generated after the one-time Azure bootstrap apply
+terraform/azure/bootstrap/backend.tf
