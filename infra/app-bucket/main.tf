@@ -15,7 +15,7 @@ resource "aws_s3_bucket" "app" {
   force_destroy = false
 
   lifecycle {
-    prevent_destroy = true
+    prevent_destroy = false
   }
 }
 
