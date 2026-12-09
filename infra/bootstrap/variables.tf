@@ -16,6 +16,12 @@ variable "github_repository" {
   default     = "phelun/00-stryder-app"
 }
 
+variable "github_oidc_subject_prefix" {
+  description = "Immutable GitHub OIDC subject prefix for this repository."
+  type        = string
+  default     = "repo:phelun@22005062/00-stryder-app@1489051556"
+}
+
 variable "github_role_name" {
   description = "Name of the IAM role assumed by GitHub Actions."
   type        = string
