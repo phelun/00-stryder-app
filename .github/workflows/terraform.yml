@@ -1,0 +1,98 @@
+name: Terraform
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/terraform.yml"
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Terraform operation for the application bucket"
+        required: true
+        default: plan
+        type: choice
+        options:
+          - plan
+          - apply
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terraform-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Terraform validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.11.3
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive infra
+
+      - name: Initialize without backend
+        run: terraform -chdir=infra/bootstrap init -backend=false -input=false
+
+      - name: Validate configuration
+        run: terraform -chdir=infra/bootstrap validate
+
+      - name: Initialize app bucket without backend
+        run: terraform -chdir=infra/app-bucket init -backend=false -input=false
+
+      - name: Validate app bucket
+        run: terraform -chdir=infra/app-bucket validate
+
+  deploy:
+    name: Terraform ${{ inputs.operation }} app bucket
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.11.3
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: arn:aws:iam::658951324167:role/stryder-github-actions-terraform
+          role-session-name: GitHubActions-${{ github.run_id }}
+          aws-region: eu-west-1
+          allowed-account-ids: "658951324167"
+
+      - name: Verify caller identity
+        run: aws sts get-caller-identity
+
+      - name: Initialize backend
+        run: terraform -chdir=infra/app-bucket init -input=false
+
+      - name: Create plan
+        run: terraform -chdir=infra/app-bucket plan -input=false -out=app-bucket.tfplan
+
+      - name: Apply plan
+        if: inputs.operation == 'apply'
+        run: terraform -chdir=infra/app-bucket apply -input=false -auto-approve app-bucket.tfplan
