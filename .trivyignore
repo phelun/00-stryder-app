@@ -1,0 +1,2 @@
+# Temporary accepted risk: this lab bucket uses SSE-S3 instead of a customer-managed KMS key.
+AVD-AWS-0132
