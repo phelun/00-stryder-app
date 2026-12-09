@@ -7,7 +7,7 @@ variable "aws_region" {
 variable "bucket_name" {
   description = "Globally unique name for the application bucket."
   type        = string
-  default     = "stryder-app-658100-eu-west-1"
+  default     = "stryder-app-6581045-eu-west-1"
 
   validation {
     condition     = startswith(var.bucket_name, "stryder-app-")
