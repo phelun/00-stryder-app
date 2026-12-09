@@ -2,8 +2,6 @@ data "azurerm_subscription" "current" {
   subscription_id = var.subscription_id
 }
 
-data "azurerm_client_config" "current" {}
-
 resource "azurerm_resource_group" "state" {
   name     = local.state_resource_group_name
   location = var.location
@@ -144,7 +142,8 @@ resource "azurerm_role_assignment" "apply_state_blob_contributor" {
 resource "azurerm_role_assignment" "bootstrap_operator_state_blob_contributor" {
   scope                = azurerm_storage_account.state.id
   role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = var.bootstrap_operator_object_id
+  principal_type       = "User"
 }
 
 resource "azurerm_consumption_budget_subscription" "lab" {
