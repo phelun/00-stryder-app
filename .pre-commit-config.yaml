@@ -40,6 +40,19 @@ repos:
     hooks:
       - id: gitleaks
 
+  - repo: https://github.com/bridgecrewio/checkov
+    rev: 3.4.14
+    hooks:
+      - id: checkov
+        args:
+          - --framework
+          - terraform
+          - --quiet
+          - --compact
+          # Temporary accepted risks for the lab S3 bucket.
+          - --skip-check
+          - CKV2_AWS_62,CKV2_AWS_61,CKV_AWS_144,CKV_AWS_18,CKV_AWS_145
+
   - repo: https://github.com/antonbabenko/pre-commit-terraform
     rev: v1.109.6
     hooks:
@@ -51,3 +64,8 @@ repos:
         args:
           - --hook-config=--tool-version=0.64.0
           - --args=--config=__GIT_WORKING_DIR__/.tflint.hcl
+      - id: terraform_trivy
+        args:
+          - --hook-config=--tool-version=0.77.0
+          - --args=--severity=HIGH,CRITICAL
+          - --args=--ignorefile=__GIT_WORKING_DIR__/.trivyignore
