@@ -80,7 +80,7 @@ resource "azurerm_kubernetes_cluster" "lab" {
   #checkov:skip=CKV_AZURE_172:Secret Store CSI rotation is introduced with Key Vault in a later phase.
   #checkov:skip=CKV_AZURE_227:Customer-managed key encryption is disproportionate for this disposable lab.
   #checkov:skip=CKV_AZURE_170:The AKS Free tier is an explicit cost choice for this disposable lab.
-  #checkov:skip=CKV_AZURE_226:Standard_B2s does not have enough temporary storage for a 32 GiB ephemeral OS disk.
+  #checkov:skip=CKV_AZURE_226:The budget node SKU uses a managed 32 GiB OS disk instead of depending on temporary-disk capacity.
   #checkov:skip=CKV_AZURE_6:GitHub-hosted runner egress addresses are dynamic; API access still requires Entra authentication.
   #checkov:skip=CKV_AZURE_4:Paid Log Analytics ingestion is deferred to the observability phase.
   #checkov:skip=CKV_AZURE_171:AzureRM 5 uses automatic_upgrade_channel, which is set to patch below but this scanner release checks the legacy field name.
