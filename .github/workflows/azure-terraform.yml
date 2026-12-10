@@ -13,6 +13,7 @@ on:
         type: choice
         default: networking
         options:
+          - platform
           - networking
           - bootstrap
       apply:
@@ -71,6 +72,15 @@ jobs:
 
       - name: Test networking contract
         run: terraform -chdir=terraform/azure/networking test
+
+      - name: Initialize platform without backend
+        run: terraform -chdir=terraform/azure/platform init -backend=false
+
+      - name: Validate platform
+        run: terraform -chdir=terraform/azure/platform validate
+
+      - name: Test platform contract
+        run: terraform -chdir=terraform/azure/platform test
 
   plan:
     name: Azure Terraform plan
@@ -152,6 +162,25 @@ jobs:
           -no-color
           -out=networking.tfplan
 
+      - name: Initialize platform remote backend
+        shell: bash
+        run: |
+          cp terraform/azure/platform/backend.tf.example terraform/azure/platform/backend.tf
+          terraform -chdir=terraform/azure/platform init -reconfigure \
+            -backend-config="resource_group_name=rg-stryder-azure-tfstate-uksouth" \
+            -backend-config="storage_account_name=${{ vars.AZURE_STATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=stryderazure/platform.tfstate" \
+            -backend-config="use_azuread_auth=true" \
+            -backend-config="use_oidc=true"
+
+      - name: Create platform plan
+        run: >-
+          terraform -chdir=terraform/azure/platform plan
+          -lock=false
+          -no-color
+          -out=platform.tfplan
+
       - name: Add plan to job summary
         shell: bash
         run: |
@@ -182,6 +211,21 @@ jobs:
             echo '</details>'
           } >> "${GITHUB_STEP_SUMMARY}"
 
+      - name: Add platform plan to job summary
+        shell: bash
+        run: |
+          terraform -chdir=terraform/azure/platform show -no-color platform.tfplan > platform-plan.txt
+          {
+            echo "## Azure platform plan"
+            echo
+            echo '<details><summary>Expand plan</summary>'
+            echo
+            echo '```terraform'
+            cat platform-plan.txt
+            echo '```'
+            echo '</details>'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
   apply:
     name: Azure Terraform apply
     if: >-
@@ -190,7 +234,7 @@ jobs:
       inputs.apply == true
     needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     environment: azure-lab
     permissions:
       contents: read
@@ -239,3 +283,50 @@ jobs:
 
       - name: Apply reviewed plan
         run: terraform -chdir="${TF_ROOT}" apply -lock-timeout=5m apply.tfplan
+
+      - name: Read platform outputs
+        if: inputs.stack == 'platform'
+        shell: bash
+        run: |
+          echo "AKS_NAME=$(terraform -chdir="${TF_ROOT}" output -json aks | jq -r .name)" >> "${GITHUB_ENV}"
+          echo "ACR_NAME=$(terraform -chdir="${TF_ROOT}" output -json acr | jq -r .name)" >> "${GITHUB_ENV}"
+          echo "ACR_LOGIN_SERVER=$(terraform -chdir="${TF_ROOT}" output -json acr | jq -r .login_server)" >> "${GITHUB_ENV}"
+          echo "AKS_RESOURCE_GROUP=$(terraform -chdir="${TF_ROOT}" output -raw resource_group_name)" >> "${GITHUB_ENV}"
+
+      - name: Import Phase 3 smoke image into ACR
+        if: inputs.stack == 'platform'
+        run: >-
+          az acr import
+          --name "${ACR_NAME}"
+          --source mcr.microsoft.com/azuredocs/aks-helloworld:v1
+          --image phase3/aks-helloworld:v1
+          --force
+
+      - name: Create namespaces and verify AKS and ACR
+        if: inputs.stack == 'platform'
+        shell: bash
+        run: |
+          az aks command invoke \
+            --resource-group "${AKS_RESOURCE_GROUP}" \
+            --name "${AKS_NAME}" \
+            --file kubernetes/phase3/namespaces.yaml \
+            --command "set -e
+          kubectl wait --for=condition=Ready nodes --all --timeout=10m
+          kubectl apply -f namespaces.yaml
+          kubectl get namespace dev prod
+          kubectl delete pod acr-pull-smoke --namespace dev --ignore-not-found=true
+          kubectl run acr-pull-smoke --namespace dev --restart=Never --image=${ACR_LOGIN_SERVER}/phase3/aks-helloworld:v1
+          kubectl wait --for=condition=Ready pod/acr-pull-smoke --namespace dev --timeout=5m
+          kubectl get pod acr-pull-smoke --namespace dev -o wide"
+
+      - name: Add Phase 3 acceptance evidence
+        if: inputs.stack == 'platform'
+        shell: bash
+        run: |
+          {
+            echo "## Phase 3 acceptance"
+            echo
+            echo "- AKS node reported Ready."
+            echo "- A pod pulled ${ACR_LOGIN_SERVER}/phase3/aks-helloworld:v1 from ACR and reported Ready."
+            echo "- The dev and prod namespaces exist."
+          } >> "${GITHUB_STEP_SUMMARY}"

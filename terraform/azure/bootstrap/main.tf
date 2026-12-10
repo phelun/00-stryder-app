@@ -125,6 +125,16 @@ resource "azurerm_role_assignment" "lab_contributor" {
   principal_type       = "ServicePrincipal"
 }
 
+# Contributor deliberately cannot create role assignments. Phase 3 needs the
+# protected apply identity to grant AKS subnet access and ACR pull access, so
+# RBAC administration is scoped to the disposable lab resource group only.
+resource "azurerm_role_assignment" "lab_rbac_administrator" {
+  scope                = azurerm_resource_group.lab.id
+  role_definition_name = "Role Based Access Control Administrator"
+  principal_id         = azurerm_user_assigned_identity.apply.principal_id
+  principal_type       = "ServicePrincipal"
+}
+
 resource "azurerm_role_assignment" "plan_state_blob_reader" {
   scope                = azurerm_storage_account.state.id
   role_definition_name = "Storage Blob Data Reader"
