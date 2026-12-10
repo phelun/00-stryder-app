@@ -43,6 +43,9 @@ Phase 0: Design, cost controls, and repository foundation
 - Add pre-commit, TFLint, Checkov and Trivy.
 - Document teardown order and expected paid resources.
 - No application resources deployed yet.
+DONE
+======
+
 Phase 1: Terraform bootstrap and GitHub OIDC
 - Create the Terraform state resource group.
 - Create the storage account and private state container.
@@ -55,6 +58,9 @@ Acceptance check:
 - A pull request produces a Terraform plan.
 - An approved workflow can authenticate without Azure client secrets.
 - Remote state works.
+DONE
+======
+
 Phase 2: Azure networking foundation
 - Create resource groups.
 - Create VNet 10.40.0.0/16.

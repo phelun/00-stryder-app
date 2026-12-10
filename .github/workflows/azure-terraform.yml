@@ -7,8 +7,16 @@ on:
       - ".github/workflows/azure-terraform.yml"
   workflow_dispatch:
     inputs:
+      stack:
+        description: Azure Terraform stack to apply from main
+        required: true
+        type: choice
+        default: networking
+        options:
+          - networking
+          - bootstrap
       apply:
-        description: Apply the reviewed bootstrap configuration from main
+        description: Apply the reviewed configuration from main
         required: true
         type: boolean
         default: false
@@ -54,6 +62,15 @@ jobs:
 
       - name: Validate bootstrap
         run: terraform -chdir=terraform/azure/bootstrap validate
+
+      - name: Initialize networking without backend
+        run: terraform -chdir=terraform/azure/networking init -backend=false
+
+      - name: Validate networking
+        run: terraform -chdir=terraform/azure/networking validate
+
+      - name: Test networking contract
+        run: terraform -chdir=terraform/azure/networking test
 
   plan:
     name: Azure Terraform plan
@@ -116,6 +133,25 @@ jobs:
           -no-color
           -out=bootstrap.tfplan
 
+      - name: Initialize networking remote backend
+        shell: bash
+        run: |
+          cp terraform/azure/networking/backend.tf.example terraform/azure/networking/backend.tf
+          terraform -chdir=terraform/azure/networking init -reconfigure \
+            -backend-config="resource_group_name=rg-stryder-azure-tfstate-uksouth" \
+            -backend-config="storage_account_name=${{ vars.AZURE_STATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=stryderazure/networking.tfstate" \
+            -backend-config="use_azuread_auth=true" \
+            -backend-config="use_oidc=true"
+
+      - name: Create networking plan
+        run: >-
+          terraform -chdir=terraform/azure/networking plan
+          -lock=false
+          -no-color
+          -out=networking.tfplan
+
       - name: Add plan to job summary
         shell: bash
         run: |
@@ -127,6 +163,21 @@ jobs:
             echo
             echo '```terraform'
             cat bootstrap-plan.txt
+            echo '```'
+            echo '</details>'
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Add networking plan to job summary
+        shell: bash
+        run: |
+          terraform -chdir=terraform/azure/networking show -no-color networking.tfplan > networking-plan.txt
+          {
+            echo "## Azure networking plan"
+            echo
+            echo '<details><summary>Expand plan</summary>'
+            echo
+            echo '```terraform'
+            cat networking-plan.txt
             echo '```'
             echo '</details>'
           } >> "${GITHUB_STEP_SUMMARY}"
@@ -146,6 +197,8 @@ jobs:
       id-token: write
     env:
       ARM_CLIENT_ID: ${{ vars.AZURE_APPLY_CLIENT_ID }}
+      TF_ROOT: terraform/azure/${{ inputs.stack }}
+      TF_STATE_KEY: stryderazure/${{ inputs.stack }}.tfstate
 
     steps:
       - name: Check out repository
@@ -169,20 +222,20 @@ jobs:
       - name: Initialize remote backend
         shell: bash
         run: |
-          cp terraform/azure/bootstrap/backend.tf.example terraform/azure/bootstrap/backend.tf
-          terraform -chdir=terraform/azure/bootstrap init -reconfigure \
+          cp "${TF_ROOT}/backend.tf.example" "${TF_ROOT}/backend.tf"
+          terraform -chdir="${TF_ROOT}" init -reconfigure \
             -backend-config="resource_group_name=rg-stryder-azure-tfstate-uksouth" \
             -backend-config="storage_account_name=${{ vars.AZURE_STATE_STORAGE_ACCOUNT }}" \
             -backend-config="container_name=tfstate" \
-            -backend-config="key=stryderazure/bootstrap.tfstate" \
+            -backend-config="key=${TF_STATE_KEY}" \
             -backend-config="use_azuread_auth=true" \
             -backend-config="use_oidc=true"
 
       - name: Create reviewed apply plan
         run: >-
-          terraform -chdir=terraform/azure/bootstrap plan
+          terraform -chdir="${TF_ROOT}" plan
           -lock-timeout=5m
-          -out=bootstrap.tfplan
+          -out=apply.tfplan
 
-      - name: Apply bootstrap plan
-        run: terraform -chdir=terraform/azure/bootstrap apply -lock-timeout=5m bootstrap.tfplan
+      - name: Apply reviewed plan
+        run: terraform -chdir="${TF_ROOT}" apply -lock-timeout=5m apply.tfplan
