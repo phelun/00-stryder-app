@@ -58,6 +58,16 @@ resource "azurerm_role_assignment" "aks_subnet_network_contributor" {
   skip_service_principal_aad_check = true
 }
 
+# AKS must be able to attach the separately managed kubelet identity to the
+# cluster. This role is deliberately scoped to that single identity.
+resource "azurerm_role_assignment" "control_plane_kubelet_identity_operator" {
+  scope                            = azurerm_user_assigned_identity.kubelet.id
+  role_definition_name             = "Managed Identity Operator"
+  principal_id                     = azurerm_user_assigned_identity.control_plane.principal_id
+  principal_type                   = "ServicePrincipal"
+  skip_service_principal_aad_check = true
+}
+
 # Nodes have private VNet addresses and no public IPs. The API server remains
 # public so GitHub-hosted runners and the operator laptop can connect using
 # Microsoft Entra authentication; a fully private control plane needs a
@@ -138,7 +148,10 @@ resource "azurerm_kubernetes_cluster" "lab" {
 
   tags = local.tags
 
-  depends_on = [azurerm_role_assignment.aks_subnet_network_contributor]
+  depends_on = [
+    azurerm_role_assignment.aks_subnet_network_contributor,
+    azurerm_role_assignment.control_plane_kubelet_identity_operator,
+  ]
 
   timeouts {
     create = "45m"
