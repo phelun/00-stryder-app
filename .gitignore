@@ -45,3 +45,4 @@ terraform.rc
 
 # Generated after the one-time Azure bootstrap apply
 terraform/azure/bootstrap/backend.tf
+terraform/azure/networking/backend.tf
