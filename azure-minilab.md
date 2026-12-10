@@ -43,7 +43,7 @@ Phase 0: Design, cost controls, and repository foundation
 - Add pre-commit, TFLint, Checkov and Trivy.
 - Document teardown order and expected paid resources.
 - No application resources deployed yet.
-DONE
+DONE 
 ======
 
 Phase 1: Terraform bootstrap and GitHub OIDC
@@ -58,7 +58,7 @@ Acceptance check:
 - A pull request produces a Terraform plan.
 - An approved workflow can authenticate without Azure client secrets.
 - Remote state works.
-DONE
+DONE 
 ======
 
 Phase 2: Azure networking foundation
@@ -75,6 +75,8 @@ Phase 2: Azure networking foundation
 Acceptance check:
 - Subnets and NSGs exist with the expected CIDRs.
 - Required outbound Azure and container-registry connectivity works.
+
+
 Phase 3: ACR and minimal AKS
 - Create Azure Container Registry.
 - Create AKS using:
