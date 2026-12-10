@@ -59,7 +59,7 @@ variable "acr_name" {
 variable "node_vm_size" {
   description = "VM size for the minimal AKS system node pool."
   type        = string
-  default     = "Standard_B2s"
+  default     = "Standard_B2s_v2"
 }
 
 variable "node_count" {

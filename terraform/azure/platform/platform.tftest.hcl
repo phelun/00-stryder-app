@@ -67,8 +67,8 @@ run "phase_3_platform_contract" {
   }
 
   assert {
-    condition     = azurerm_kubernetes_cluster.lab.default_node_pool[0].node_count == 1 && !azurerm_kubernetes_cluster.lab.default_node_pool[0].node_public_ip_enabled
-    error_message = "The default lab pool must contain one node without a public IP."
+    condition     = azurerm_kubernetes_cluster.lab.default_node_pool[0].node_count == 1 && azurerm_kubernetes_cluster.lab.default_node_pool[0].vm_size == "Standard_B2s_v2" && !azurerm_kubernetes_cluster.lab.default_node_pool[0].node_public_ip_enabled
+    error_message = "The default lab pool must use one Standard_B2s_v2 node without a public IP."
   }
 
   assert {

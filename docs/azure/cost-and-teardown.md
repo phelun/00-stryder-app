@@ -18,7 +18,7 @@ Log Analytics ingestion and retention, and DNS zones. Private Link, outbound
 traffic and image storage can add usage charges. Exact costs must be checked with
 Azure Pricing Calculator and Infracost before each phase is applied.
 
-Phase 3 deliberately uses one configurable `Standard_B2s` AKS node, the AKS
+Phase 3 deliberately uses one configurable `Standard_B2s_v2` AKS node, the AKS
 Free tier and ACR Basic. The worker VM, managed OS disk and Standard Load
 Balancer can still consume a substantial portion of the monthly `45` budget.
 Stop or destroy the platform when the lab is idle, and verify the current Azure
