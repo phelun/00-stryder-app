@@ -7,6 +7,7 @@ permissions, change frequency, and teardown order remain explicit.
 | --- | --- | --- |
 | `bootstrap` | `stryderazure/bootstrap.tfstate` | State storage, budget and GitHub OIDC prerequisites |
 | `networking` | `stryderazure/networking.tfstate` | VNet, subnets, NSGs and related networking |
+| `platform` | `stryderazure/platform.tfstate` | Minimal ACR and AKS platform |
 | `edge` | `stryderazure/edge.tfstate` | Azure DNS, Private Link Service and Front Door |
 
 The bootstrap root is deployed first. See its README for the one-time local

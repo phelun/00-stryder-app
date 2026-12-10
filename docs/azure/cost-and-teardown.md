@@ -18,16 +18,25 @@ Log Analytics ingestion and retention, and DNS zones. Private Link, outbound
 traffic and image storage can add usage charges. Exact costs must be checked with
 Azure Pricing Calculator and Infracost before each phase is applied.
 
+Phase 3 deliberately uses one configurable `Standard_B2s` AKS node, the AKS
+Free tier and ACR Basic. The worker VM, managed OS disk and Standard Load
+Balancer can still consume a substantial portion of the monthly `45` budget.
+Stop or destroy the platform when the lab is idle, and verify the current Azure
+price before applying because regional pricing changes independently of this
+repository.
+
 ## Teardown order
 
 1. Remove Front Door routes, custom domains and private endpoint connections.
 2. Destroy the `edge` Terraform root.
 3. Uninstall application, Vault, Istio and cert-manager releases.
 4. Remove Kubernetes load-balancer services and their Azure load balancers.
-5. Destroy workload resources, then the `networking` Terraform root.
-6. Confirm no unattached disks, public IPs, snapshots or Log Analytics resources remain.
-7. Preserve remote state until all dependent roots have been removed and verified.
-8. Destroy the `bootstrap` root last, then remove its local migration state securely.
+5. Delete the Phase 3 smoke pod and any remaining Kubernetes workloads.
+6. Destroy the `platform` Terraform root (AKS, its managed resources and ACR).
+7. Destroy the `networking` Terraform root.
+8. Confirm no unattached disks, public IPs, snapshots or Log Analytics resources remain.
+9. Preserve remote state until all dependent roots have been removed and verified.
+10. Destroy the `bootstrap` root last, then remove its local migration state securely.
 
 The state account and container use Terraform `prevent_destroy`. Remove those
 two lifecycle protections only during an intentional final teardown, after all
