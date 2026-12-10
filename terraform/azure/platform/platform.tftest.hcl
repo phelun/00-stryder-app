@@ -85,4 +85,9 @@ run "phase_3_platform_contract" {
     condition     = azurerm_kubernetes_cluster.lab.oidc_issuer_enabled && azurerm_kubernetes_cluster.lab.workload_identity_enabled
     error_message = "OIDC issuer and Azure Workload Identity must be enabled."
   }
+
+  assert {
+    condition     = azurerm_role_assignment.control_plane_kubelet_identity_operator.role_definition_name == "Managed Identity Operator"
+    error_message = "The control-plane identity must be able to assign the custom kubelet identity."
+  }
 }
